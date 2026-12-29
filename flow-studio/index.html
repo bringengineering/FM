@@ -88,6 +88,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape')cancel()})
 $('#sample').onclick=()=>{if(!data.nodes.some(n=>n.sample))return alert('이 파일에 건물 예시가 없습니다. 예시를 먼저 열어주세요.');sample=true;$('#find').value='';render(true)}
 $('#extra').onclick=()=>{extra=!extra;$('#extra').textContent=extra?'업무 관계 숨김':'업무 관계 표시';wires()};$('#fit').onclick=fit;$('#reset').onclick=()=>{mark();for(let v of visible.values()){if(v.n.home)v.n.pos=v.n.home.slice();else delete v.n.pos}render(true)}
 function create(n){let v=visible.get(n.id),a={id:crypto.randomUUID(),name:'',role:'',detail:'',parent:n.id};if(n.sample){a.sample=true;a.home=a.pos=[(v?.x||0)+330,(v?.y||0)+130]};edit(a,true)}
+function path(n){let chain=[];for(let v=n;v;v=get(v.parent))chain.unshift(v.name);return chain.join('  ?  ')}
 function inspect(n){dlg.replaceChildren(el('small',path(n)),el('h2',n.name),el('b',n.type||'객체'),el('p',n.role),el('p',n.props||''),el('p',n.detail||'상세 설명을 추가하세요.'))
  for(let a of kids(n.id))dlg.append(btn(a.name,()=>inspect(a)))
  for(let e of data.links||[])if(e.from===n.id||e.to===n.id){let other=get(e.from===n.id?e.to:e.from);let line=el('div','','row');line.append(btn((e.from===n.id?'→ ':'← ')+e.type+' · '+other.name,()=>inspect(other)),btn('관계 편집',()=>relation(e.from,e.to,e)));dlg.append(line)}
