@@ -100,7 +100,7 @@ window.fmTeamAccount=(user,db)=>{
    editor.logout=()=>document.getElementById('logoutBtn')?.click();
    update()
   };
-  frame.src='./flow-studio/?v=5.47';host.style.padding='0';host.replaceChildren(frame)
+  frame.src='./flow-studio/?v=5.48';host.style.padding='0';host.replaceChildren(frame)
  }
  ref.on('value',receive,fail)
 };
