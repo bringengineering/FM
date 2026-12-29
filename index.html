@@ -1549,7 +1549,7 @@ function initAuthGate(){
         auth.onAuthStateChanged(function(user){
           authedUser=user;
           window.fmTeamAccount?.(user,db);
-          if(user){ gate.style.display="none"; updateAuthUI(user); attachPaymentCalendarRef(user); }
+          if(user){ gate.style.display="none"; updateAuthUI(user); }
           else { detachPaymentCalendarRef(); gate.style.display="flex"; updateAuthUI(null); }
         });
         return;
@@ -1581,9 +1581,7 @@ function initFirebase(){
   db = firebase.database();
   settings = {};
   clearCaseLocalCache();
-  attachCaseSettingsRef();
-  attachCasesRef();
-  bootFirebase();
+  db.ref(".info/connected").on("value",s=>{online=s.val()===true});
 }
 function bootFirebase(){
   notice = loadNoticeLocal(); ensureNotice(); renderNoticeBanner();
@@ -1600,7 +1598,7 @@ function bootFirebase(){
     const v = snap.val();
     if (v == null || !Object.keys(v).length){ boardsRef.set(boards); return; }   // 최초 시드
     boards = v; if(!boards[curBoard]) curBoard = Object.keys(boards)[0];
-    saveBoardsLocal(); renderTabs(); window.fmRefreshBoardChoices?.();
+    saveBoardsLocal(); renderTabs();
   }, firebaseErr);
   openBoard(curBoard);
   updateConn(); updateUndoBtn();
@@ -6482,8 +6480,9 @@ document.getElementById("noticeBtn").addEventListener("click", openNoticePanel);
 document.getElementById("noticeBanner").addEventListener("click", openNoticePanel);
 
 /* ===== 업데이트 알림(What's New) — 새 버전 나오면 자동 팝업 ===== */
-const APP_VERSION = "5.46";
+const APP_VERSION = "5.47";
 const CHANGELOG = [
+  { v:"5.47", d:"2026-12-29", items:["네 업무 지도를 온톨로지 조직도로 통합"] },
   { v:"5.46", d:"2026-12-29", items:["업무 지도에서 카드를 끌면 연결선도 따라 움직입니다.","배치 저장과 실행 취소, 기존 흐름 열기를 추가했습니다."] },
   { v:"5.45", d:"2026-12-29", items:["팀 홈과 분야별 업무 지도 추가","카드 편집·자동 연결·공유 저장, MCP 조회용 파일 내보내기 지원"] },
   { v:"5.44", d:"2026-09-04", items:["예전에 저장된 예시 입금계좌(123-456-789012)가 남아 있던 케이스도 이제 ‘미설정’으로 처리하고 입금 확인을 막습니다"] },
@@ -6696,11 +6695,13 @@ window.__wf = { addChild, addRoot, addLink, deleteNode, setNodeColor, resizeNode
   initAuthGate, showAuthGate, hideAuthGate, updateAuthUI };
 
 </script>
-<script src="./data/team-map.js?v=5.46"></script>
+<script src="./data/team-map.js?v=5.47"></script>
 <script>
-start();
-initVendorSheetSync();
-whatsNewInit();
+if(isConfigured){
+ document.title='BRING · 업무 온톨로지';
+ for(const child of document.body.children)if(!['authGate','bringMap','agLogin'].includes(child.id)&&!child.contains(document.getElementById('authGate'))&&!['SCRIPT','STYLE'].includes(child.tagName))child.inert=true;
+ try{initFirebase();initAuthGate()}catch{showAuthGate();document.getElementById('agMsg').textContent='연결 실패 · 새로고침해 주세요.'}
+}else{start();initVendorSheetSync();whatsNewInit()}
 </script>
 </body>
 </html>
